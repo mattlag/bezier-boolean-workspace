@@ -1,0 +1,22 @@
+{
+	"name": "bezier-boolean",
+	"version": "0.1.0",
+	"type": "module",
+	"main": "dist/bezier-boolean.js",
+	"module": "dist/bezier-boolean.js",
+	"exports": {
+		".": {
+			"import": "./dist/bezier-boolean.js"
+		}
+	},
+	"scripts": {
+		"build": "vite build",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"test:visual": "vite serve test/visual"
+	},
+	"devDependencies": {
+		"vite": "^6.0.0",
+		"vitest": "^3.0.0"
+	}
+}
