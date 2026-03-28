@@ -1,6 +1,7 @@
 {
 	"name": "bezier-boolean",
-	"version": "0.1.0",
+	"version": "1.0.0",
+	"description": "Boolean operations (unite, intersect, subtract, exclude, divide) on cubic Bezier loops",
 	"type": "module",
 	"main": "dist/bezier-boolean.js",
 	"module": "dist/bezier-boolean.js",
@@ -9,8 +10,34 @@
 			"import": "./dist/bezier-boolean.js"
 		}
 	},
+	"files": [
+		"dist",
+		"LICENSE",
+		"README.md"
+	],
+	"sideEffects": false,
+	"license": "GPL-3.0-only",
+	"keywords": [
+		"bezier",
+		"boolean",
+		"union",
+		"intersect",
+		"subtract",
+		"divide",
+		"exclude",
+		"curve",
+		"path",
+		"font",
+		"glyph",
+		"vector"
+	],
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/mattl/bezier-boolean.git"
+	},
 	"scripts": {
 		"build": "vite build",
+		"prepublishOnly": "npm run build",
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"test:visual": "vite serve test/visual"

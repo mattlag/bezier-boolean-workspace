@@ -24,8 +24,12 @@ export {
 	letterO_inner,
 	letterO_outer,
 } from './font-shapes/letter-o.js';
+export { phi, phi_bar, phi_inner, phi_outer } from './font-shapes/phi.js';
 
 export { nestedCircles } from './edge-cases/nested-circles.js';
-export { selfIntersecting } from './edge-cases/self-intersecting.js';
+export {
+	figureEightWithCircle,
+	selfIntersecting,
+} from './edge-cases/self-intersecting.js';
 export { sharedEdgeLeft, sharedEdgeRight } from './edge-cases/shared-edge.js';
 export { sharedVertexA, sharedVertexB } from './edge-cases/shared-vertex.js';

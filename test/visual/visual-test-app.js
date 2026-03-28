@@ -1,8 +1,8 @@
 import { combine } from '../../src/index.js';
-import { visualTestCases } from './visual-test-cases.js';
+import { visualTestSections } from './visual-test-cases.js';
 
-const CANVAS_SIZE = 300;
-const PADDING = 20;
+const CANVAS_SIZE = 200;
+const PADDING = 16;
 
 const LOOP_COLORS = [
 	'rgba(233, 69, 96, 0.4)',
@@ -39,65 +39,118 @@ function init() {
 	function render() {
 		container.innerHTML = '';
 
-		for (const testCase of visualTestCases) {
-			const row = document.createElement('div');
-			row.className = 'test-row';
+		for (const section of visualTestSections) {
+			// Section header
+			const header = document.createElement('h2');
+			header.className = 'section-header';
+			header.textContent = section.heading;
+			container.appendChild(header);
 
-			// Label
-			const label = document.createElement('div');
-			label.className = 'test-label';
-			label.innerHTML = `
-        <h3>${escapeHtml(testCase.name)}</h3>
-        <span class="operation">${escapeHtml(testCase.operation)}</span>
-      `;
-			row.appendChild(label);
+			for (const testCase of section.cases) {
+				const row = document.createElement('div');
+				row.className = 'test-row';
 
-			// Canvas pair
-			const pair = document.createElement('div');
-			pair.className = 'canvas-pair';
+				// Label
+				const label = document.createElement('h3');
+				label.textContent = escapeHtml(testCase.name);
+				row.appendChild(label);
 
-			// Before canvas
-			const beforeWrapper = document.createElement('div');
-			beforeWrapper.className = 'canvas-wrapper';
-			beforeWrapper.innerHTML = '<span>Before</span>';
-			const beforeCanvas = document.createElement('canvas');
-			beforeCanvas.width = CANVAS_SIZE;
-			beforeCanvas.height = CANVAS_SIZE;
-			beforeWrapper.appendChild(beforeCanvas);
-			pair.appendChild(beforeWrapper);
+				const opBadge = document.createElement('span');
+				opBadge.className = 'operation';
+				opBadge.textContent = testCase.operation;
+				row.appendChild(opBadge);
 
-			// After canvas
-			const afterWrapper = document.createElement('div');
-			afterWrapper.className = 'canvas-wrapper';
-			afterWrapper.innerHTML = '<span>After</span>';
-			const afterCanvas = document.createElement('canvas');
-			afterCanvas.width = CANVAS_SIZE;
-			afterCanvas.height = CANVAS_SIZE;
-			afterWrapper.appendChild(afterCanvas);
-			pair.appendChild(afterWrapper);
+				// Canvas row: Before / Before Preview / After / After Preview
+				const canvasRow = document.createElement('div');
+				canvasRow.className = 'canvas-row';
 
-			row.appendChild(pair);
-			container.appendChild(row);
+				const beforeCanvas = makeCanvas('Before');
+				const beforePreviewCanvas = makeCanvas('Before Preview');
+				const afterCanvas = makeCanvas('After');
+				const afterPreviewCanvas = makeCanvas('After Preview');
 
-			// Compute bounds for auto-scaling
-			const allLoops = testCase.collection;
-			const bounds = computeBounds(allLoops);
+				canvasRow.appendChild(beforeCanvas.wrapper);
+				canvasRow.appendChild(beforePreviewCanvas.wrapper);
+				canvasRow.appendChild(afterCanvas.wrapper);
+				canvasRow.appendChild(afterPreviewCanvas.wrapper);
 
-			// Draw before
-			drawLoops(beforeCanvas, allLoops, bounds, true);
+				row.appendChild(canvasRow);
+				container.appendChild(row);
 
-			// Compute and draw after
-			try {
-				const result = combine(testCase.collection, testCase.operation);
-				drawLoops(afterCanvas, result, bounds, false);
-			} catch (e) {
-				const errorDiv = document.createElement('div');
-				errorDiv.className = 'error-msg';
-				errorDiv.textContent = `Error: ${e.message}`;
-				afterWrapper.appendChild(errorDiv);
+				// Compute bounds for auto-scaling
+				const allLoops = testCase.collection;
+				const bounds = computeBounds(allLoops);
+
+				// Draw before (colorful per-loop)
+				drawLoops(beforeCanvas.canvas, allLoops, bounds, true);
+				// Draw before preview (black filled, winding rule)
+				drawPreview(beforePreviewCanvas.canvas, allLoops, bounds);
+
+				// Compute and draw after
+				try {
+					const result = combine(testCase.collection, testCase.operation);
+					drawLoops(afterCanvas.canvas, result, bounds, false);
+					drawPreview(afterPreviewCanvas.canvas, result, bounds);
+				} catch (e) {
+					const errorDiv = document.createElement('div');
+					errorDiv.className = 'error-msg';
+					errorDiv.textContent = `Error: ${e.message}`;
+					afterCanvas.wrapper.appendChild(errorDiv);
+				}
 			}
 		}
 	}
+}
+
+function makeCanvas(labelText) {
+	const wrapper = document.createElement('div');
+	wrapper.className = 'canvas-wrapper';
+	const span = document.createElement('span');
+	span.textContent = labelText;
+	wrapper.appendChild(span);
+	const canvas = document.createElement('canvas');
+	canvas.width = CANVAS_SIZE;
+	canvas.height = CANVAS_SIZE;
+	wrapper.appendChild(canvas);
+	return { wrapper, canvas };
+}
+
+/**
+ * Draw a filled preview honoring the non-zero winding rule.
+ * All loops are added as sub-paths of a single path, then filled
+ * once with black using the 'nonzero' rule so CW / CCW winding
+ * creates holes and fills as expected.
+ */
+function drawPreview(canvas, loops, bounds) {
+	const ctx = canvas.getContext('2d');
+	ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+
+	const { tx, ty } = makeTransform(bounds);
+
+	ctx.beginPath();
+	for (const loop of loops) {
+		for (let si = 0; si < loop.length; si++) {
+			const curve = loop[si];
+			if (si === 0) {
+				ctx.moveTo(tx(curve[0].x), ty(curve[0].y));
+			}
+			if (curve[1] === false) {
+				ctx.lineTo(tx(curve[3].x), ty(curve[3].y));
+			} else {
+				ctx.bezierCurveTo(
+					tx(curve[1].x),
+					ty(curve[1].y),
+					tx(curve[2].x),
+					ty(curve[2].y),
+					tx(curve[3].x),
+					ty(curve[3].y),
+				);
+			}
+		}
+		ctx.closePath();
+	}
+	ctx.fillStyle = '#000';
+	ctx.fill('nonzero');
 }
 
 function computeBounds(loops) {
@@ -121,11 +174,10 @@ function computeBounds(loops) {
 	return { minX, minY, maxX, maxY };
 }
 
-function drawLoops(canvas, loops, bounds, isInput) {
-	const ctx = canvas.getContext('2d');
-	ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
-
-	// Compute transform to fit bounds into canvas with padding
+/**
+ * Build tx/ty transform functions for a given bounds.
+ */
+function makeTransform(bounds) {
 	const bw = bounds.maxX - bounds.minX || 1;
 	const bh = bounds.maxY - bounds.minY || 1;
 	const scale = Math.min(
@@ -141,12 +193,17 @@ function drawLoops(canvas, loops, bounds, isInput) {
 		(CANVAS_SIZE - 2 * PADDING - bh * scale) / 2 -
 		bounds.minY * scale;
 
-	function tx(x) {
-		return x * scale + offsetX;
-	}
-	function ty(y) {
-		return y * scale + offsetY;
-	}
+	return {
+		tx: (x) => x * scale + offsetX,
+		ty: (y) => y * scale + offsetY,
+	};
+}
+
+function drawLoops(canvas, loops, bounds, isInput) {
+	const ctx = canvas.getContext('2d');
+	ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+
+	const { tx, ty } = makeTransform(bounds);
 
 	for (let li = 0; li < loops.length; li++) {
 		const loop = loops[li];
