@@ -74,12 +74,12 @@ A **BezierCurve** is a 4-element array: `[p1, cp1, cp2, p2]`
 
 When both control points are `false`, the segment is a straight line.
 
-Winding direction matters: CW loops define filled regions, CCW loops define holes (non-zero winding rule).
+Winding direction matters: CW loops define filled regions, CCW loops define holes (or vise-versa)(non-zero winding rule).
 
 ## Development
 
 ```sh
-git clone https://github.com/mattl/bezier-boolean.git
+git clone https://github.com/mattlag/bezier-boolean.git
 cd bezier-boolean
 npm install
 ```
