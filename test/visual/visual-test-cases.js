@@ -7,6 +7,7 @@ import {
 	largeSquare,
 	letterO_inner,
 	letterO_outer,
+	letterO_twoCrescents,
 	nestedCircles,
 	offsetCircle,
 	offsetCircle2,
@@ -39,8 +40,8 @@ export const visualTestSections = [];
 
 function addSection(heading, entries) {
 	const cases = [];
-	for (const { name, collection } of entries) {
-		for (const op of ALL_OPS) {
+	for (const { name, collection, operations } of entries) {
+		for (const op of operations || ALL_OPS) {
 			cases.push({ name, collection, operation: op });
 		}
 	}
@@ -95,7 +96,14 @@ addSection('font-shapes/letter-o.js', [
 	},
 	{ name: 'Outer ring only (single loop)', collection: [letterO_outer] },
 ]);
-
+// ── Font shapes: Letter O from two crescents ─────────────
+addSection('font-shapes/letter-o-two-crescents.js', [
+	{
+		name: 'Letter O from two crescents',
+		collection: letterO_twoCrescents,
+		operations: ['unite'],
+	},
+]);
 // ── Font shapes: Phi (Φ) ─────────────────────────────
 addSection('font-shapes/phi.js', [
 	{ name: 'Phi — all 3 loops', collection: phi },

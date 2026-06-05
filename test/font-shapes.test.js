@@ -5,6 +5,7 @@ import {
 	letterO,
 	letterO_inner,
 	letterO_outer,
+	letterO_twoCrescents,
 	offsetCircle,
 	unitCircle,
 } from './fixtures/index.js';
@@ -26,6 +27,15 @@ describe('font-shapes', () => {
 	it('Figure-8 self-intersecting — unite resolves correctly', () => {
 		const result = combine([figureEight], 'unite');
 		expect(Array.isArray(result)).toBe(true);
+		result.forEach((loop) => expectLoopClosed(loop));
+	});
+
+	// Regression: letter "o" built from two overlapping crescent paths
+	// that share a thin near-coincident seam along x ≈ 320–323.
+	it('Letter O from two crescents — unite produces outer + hole', () => {
+		const result = combine(letterO_twoCrescents, 'unite');
+		expect(Array.isArray(result)).toBe(true);
+		expect(result.length).toBe(2);
 		result.forEach((loop) => expectLoopClosed(loop));
 	});
 

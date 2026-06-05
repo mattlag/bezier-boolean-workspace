@@ -20,7 +20,7 @@ export function classifyEdges(
 	const classifications = new Map();
 
 	for (const edge of edges) {
-		const { left, right } = getSamplePoints(edge.curve);
+		const { left, right } = getSamplePoints(edge.curve, epsilon);
 
 		const leftWinding = [];
 		const rightWinding = [];
@@ -50,9 +50,10 @@ export function classifyEdges(
 /**
  * Get sample points on both sides of the midpoint of a curve.
  * Uses a perpendicular offset from the tangent at t=0.5.
- * Offset scales with segment chord length for robustness with short segments.
+ * Offset scales with segment chord length so that short segments in tight
+ * geometry don't land on the wrong side of nearby parallel curves.
  */
-function getSamplePoints(curve) {
+function getSamplePoints(curve, epsilon = DEFAULT_EPSILON) {
 	const midPt = evaluate(curve, 0.5);
 	const tan = tangentAt(curve, 0.5);
 
@@ -65,11 +66,12 @@ function getSamplePoints(curve) {
 	const nx = -tan.y / len;
 	const ny = tan.x / len;
 
-	// Adaptive offset: scale with chord length, with a minimum
 	const chordLen = Math.sqrt(
 		(curve[3].x - curve[0].x) ** 2 + (curve[3].y - curve[0].y) ** 2,
 	);
-	const offset = Math.max(0.5, chordLen * 0.05);
+	// Offset scales with chord length; floor well above epsilon but small
+	// enough to stay between near-parallel neighbors at shallow crossings.
+	const offset = Math.max(epsilon * 1000, chordLen * 0.001);
 
 	return {
 		left: { x: midPt.x + nx * offset, y: midPt.y + ny * offset },

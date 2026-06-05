@@ -29,7 +29,9 @@ export function validateLoop(loop, epsilon = DEFAULT_EPSILON) {
 	if (!Array.isArray(loop) || loop.length === 0) return null;
 
 	// Step 1: Filter to valid curve segments only
-	const validCurves = loop.filter(isValidCurve);
+	const validCurves = loop
+		.filter(isValidCurve)
+		.map((c) => normalizeCurve(c, epsilon));
 	if (validCurves.length === 0) return null;
 
 	// Step 2: Build a connected chain — discard orphaned segments
@@ -59,6 +61,27 @@ function isValidCurve(curve) {
 	if (p2IsPoint && p3IsPoint) return true;
 	if (p2IsFalse && p3IsFalse) return true;
 	return false; // Mixed — invalid
+}
+
+// Collapse a cubic whose control points are colinear with the chord into a true
+// line segment. Font seams often use overshooting handles on a straight seam;
+// keeping them as curves makes the winding-number ray cast double-count the
+// degenerate "spike" and report 0 along the seam.
+function normalizeCurve(curve, epsilon) {
+	if (curve[1] === false) return curve;
+	const [p0, p1, p2, p3] = curve;
+	const dx = p3.x - p0.x;
+	const dy = p3.y - p0.y;
+	const lenSq = dx * dx + dy * dy;
+	if (lenSq < epsilon * epsilon) return curve;
+	const len = Math.sqrt(lenSq);
+	const tol = Math.max(epsilon, len * 1e-6);
+	const d1 = Math.abs((p1.x - p0.x) * dy - (p1.y - p0.y) * dx) / len;
+	const d2 = Math.abs((p2.x - p0.x) * dy - (p2.y - p0.y) * dx) / len;
+	if (d1 < tol && d2 < tol) {
+		return [p0, false, false, p3];
+	}
+	return curve;
 }
 
 /**

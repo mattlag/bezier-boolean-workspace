@@ -1,6 +1,6 @@
 {
 	"name": "bezier-boolean",
-	"version": "1.0.1",
+	"version": "1.0.6",
 	"description": "Boolean operations (unite, intersect, subtract, exclude, divide) on cubic Bezier loops",
 	"type": "module",
 	"main": "dist/bezier-boolean.js",
@@ -44,6 +44,6 @@
 	},
 	"devDependencies": {
 		"vite": "^6.0.0",
-		"vitest": "^3.0.0"
+		"vitest": "^4.1.8"
 	}
 }

@@ -20,6 +20,11 @@ export { unitTriangle } from './shapes/triangle.js';
 
 export { figureEight } from './font-shapes/figure-eight.js';
 export {
+	letterO_leftCrescent,
+	letterO_rightCrescent,
+	letterO_twoCrescents,
+} from './font-shapes/letter-o-two-crescents.js';
+export {
 	letterO,
 	letterO_inner,
 	letterO_outer,

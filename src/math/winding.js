@@ -78,7 +78,7 @@ function bezierWindingContribution(point, curve, depth = 0) {
 		const invLen = 1 / Math.sqrt(lenSq);
 		const d1 = Math.abs(dx * (p0.y - p1.y) - dy * (p0.x - p1.x)) * invLen;
 		const d2 = Math.abs(dx * (p0.y - p2.y) - dy * (p0.x - p2.x)) * invLen;
-		if (Math.max(d1, d2) < 0.5) {
+		if (Math.max(d1, d2) < 0.001) {
 			return lineWindingContribution(point, p0, p3);
 		}
 	}
